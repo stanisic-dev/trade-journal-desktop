@@ -1,0 +1,5 @@
+Date,Order ID,Direction,Coin,Futures,order source,Transaction type,Price,Average Price,Order amount,Executed,Trading volume,Realized P/L,NetProfits,Status
+2026-07-08 10:00:00,1401234567890987654,Open long,USDT,BTCUSDT,GTC,Market,,69000,0.1,0.1,6900,,,fully executed
+2026-07-08 14:30:00,1401234567890987655,Close long,USDT,BTCUSDT,GTC,Market,,70100,0.1,0.1,7010,110,109.16,fully executed
+2026-07-09 09:15:00,1401234567890987656,Open short,USDT,ETHUSDT,GTC,Market,,3400,2,2,6800,,,fully executed
+2026-07-09 11:45:00,1401234567890987657,Close short,USDT,ETHUSDT,GTC,Market,,3350,2,2,6700,100,98.64,fully executed

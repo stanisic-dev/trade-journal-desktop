@@ -44,6 +44,34 @@ Fills are rebuilt into round trips (ADR 4). Fees paid in BNB are counted as zero
 | quantity | `Closed amount`, `Size` |
 | result | `PnL` (gross) or `Realized PnL` (net) with `Fee` |
 
+## MEXC Futures — Order History (orders)
+
+| needed | aliases |
+| --- | --- |
+| time | `Time(UTC+08:00)` — the display zone is in the column name and read from there; a plain `Time` is UTC |
+| pair | `Futures Trading Pair`, `Pair` |
+| direction | `Direction` (`open long` / `close long` / `sell long` / `open short` / `close short` / `buy short`) |
+| filled quantity | `Filled Qty (Crypto)` (used for detection) |
+| filled price | `Average Filled Price` |
+| optional | `Closing PNL` (the exchange's own figure; P&L is derived from the fills instead), `Trading Fee`, `Fee-payment Crypto`, `UID` |
+
+Orders are rebuilt into round trips (ADR 4). Unfilled or cancelled orders carry no fill and are skipped. Fees paid in MX are counted as zero and reported.
+
+## Bitget Futures — Order History (orders)
+
+| needed | aliases |
+| --- | --- |
+| time | `Date`, `Time` |
+| symbol | `Futures`, `Symbol` |
+| direction | `Direction` (`Open long` / `Close long` / `Open short` / `Close short`) |
+| filled quantity | `Executed`, `Filled Quantity` |
+| filled price | `Average Price`, `Price` |
+| result | `Realized P/L` (used for detection) |
+| net | `NetProfits` (used for detection) |
+| optional | `Order ID` |
+
+Orders are rebuilt into round trips (ADR 4). Only the closing fee is in the file: `NetProfits` is the realised P&L minus that fee, so the fee is the gap between `Realized P/L` and `NetProfits` on the closing row. The opening fee and funding are in no export of known layout, so a trade's fees only cover the closing leg.
+
 ## Generic CSV (any broker)
 
 ```csv

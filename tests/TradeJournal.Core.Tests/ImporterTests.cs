@@ -83,6 +83,75 @@ public class ImporterTests
     }
 
     [Fact]
+    public void Mexc_order_history_becomes_round_trips_and_reads_the_zone_from_the_header()
+    {
+        var table = FixtureFiles.Load("mexc-futures-order-history.csv");
+        Assert.IsType<MexcFuturesImporter>(_registry.Detect(table));
+        var outcome = _registry.Read(table);
+
+        Assert.Equal(2, outcome.Trades.Count);
+        Assert.Empty(outcome.Issues);
+        Assert.Empty(outcome.StillOpen);
+
+        var btc = outcome.Trades.Single(t => t.Symbol == "BTCUSDT");
+        Assert.Equal(TradeSide.Long, btc.Side);
+        Assert.Equal(new DateTimeOffset(2026, 7, 8, 7, 40, 10, TimeSpan.Zero), btc.OpenedAt);
+        Assert.Equal(new DateTimeOffset(2026, 7, 8, 10, 20, 33, TimeSpan.Zero), btc.ClosedAt);
+        Assert.Equal(165m, btc.GrossPnl);
+        Assert.Equal(8.34m, btc.Fees);
+        Assert.Equal(156.66m, btc.NetPnl);
+
+        var eth = outcome.Trades.Single(t => t.Symbol == "ETHUSDT");
+        Assert.Equal(TradeSide.Short, eth.Side);
+        Assert.Equal(100m, eth.GrossPnl);
+        Assert.Equal(5.42m, eth.Fees);
+        Assert.Equal(94.58m, eth.NetPnl);
+    }
+
+    [Fact]
+    public void Mexc_mx_fees_are_flagged_not_guessed()
+    {
+        var table = CsvTable.Parse("Time(UTC+08:00),Futures Trading Pair,Direction,Filled Qty (Crypto),Average Filled Price,Trading Fee,Fee-payment Crypto\n2026-07-08 15:40:10,BTCUSDT,open long,0.15,69000,0.5,MX\n2026-07-08 18:20:33,BTCUSDT,close long,0.15,70100,0.5,MX");
+        var outcome = _registry.Read(table);
+        Assert.Equal(0m, Assert.Single(outcome.Trades).Fees);
+        Assert.Contains(outcome.Issues, i => i.Message.Contains("MX", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Bitget_order_history_becomes_round_trips_with_closing_fees()
+    {
+        var table = FixtureFiles.Load("bitget-futures-order-history.csv");
+        Assert.IsType<BitgetFuturesImporter>(_registry.Detect(table));
+        var outcome = _registry.Read(table);
+
+        Assert.Equal(2, outcome.Trades.Count);
+        Assert.Empty(outcome.Issues);
+        Assert.Empty(outcome.StillOpen);
+
+        var btc = outcome.Trades.Single(t => t.Symbol == "BTCUSDT");
+        Assert.Equal(TradeSide.Long, btc.Side);
+        Assert.Equal(110m, btc.GrossPnl);
+        Assert.Equal(0.84m, btc.Fees);
+        Assert.Equal(109.16m, btc.NetPnl);
+
+        var eth = outcome.Trades.Single(t => t.Symbol == "ETHUSDT");
+        Assert.Equal(TradeSide.Short, eth.Side);
+        Assert.Equal(100m, eth.GrossPnl);
+        Assert.Equal(1.36m, eth.Fees);
+        Assert.Equal(98.64m, eth.NetPnl);
+    }
+
+    [Fact]
+    public void Exchange_formats_are_detected_before_the_generic_format()
+    {
+        var ids = _registry.Importers.Select(i => i.Id).ToList();
+        Assert.True(ids.IndexOf("mexc-futures-csv") < ids.IndexOf("generic-csv"));
+        Assert.True(ids.IndexOf("bitget-futures-csv") < ids.IndexOf("generic-csv"));
+        Assert.IsType<MexcFuturesImporter>(_registry.Detect(FixtureFiles.Load("mexc-futures-order-history.csv")));
+        Assert.IsType<BitgetFuturesImporter>(_registry.Detect(FixtureFiles.Load("bitget-futures-order-history.csv")));
+    }
+
+    [Fact]
     public void Generic_reads_risk_excursions_tags_and_notes()
     {
         var table = FixtureFiles.Load("generic.csv");

@@ -4,7 +4,7 @@ namespace TradeJournal.Core.Import;
 public sealed class ImporterRegistry
 {
     public ImporterRegistry()
-        : this([new BinanceFuturesImporter(), new BybitClosedPnlImporter(), new OkxPositionHistoryImporter(), new GenericImporter()])
+        : this([new BinanceFuturesImporter(), new BybitClosedPnlImporter(), new OkxPositionHistoryImporter(), new MexcFuturesImporter(), new BitgetFuturesImporter(), new GenericImporter()])
     {
     }
 
